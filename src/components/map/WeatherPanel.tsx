@@ -14,9 +14,11 @@ function formatTime(iso: string): string {
 }
 
 export default function WeatherPanel() {
-  const [isOpen, setIsOpen] = useState(() =>
-    typeof window !== "undefined" ? window.innerWidth >= 768 : true
-  );
+  // 서버와 첫 화면을 같게 그린 뒤(열림), 모바일이면 접는다 — hydration 오류(#418) 방지
+  const [isOpen, setIsOpen] = useState(true);
+  useEffect(() => {
+    if (window.innerWidth < 768) setIsOpen(false);
+  }, []);
   const [data, setData] = useState<WeatherResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
